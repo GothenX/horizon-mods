@@ -692,6 +692,10 @@ fn can_view(host: &mut dyn ServerHost, uuid: u128, filter: &Filter) -> bool {
         && (filter.texts.is_empty() || player_allowed(host, uuid, LOOKUP_CHAT))
 }
 
+fn current_window(uuid: u128, window: i32) -> bool {
+    glue::with(|s| s.menus.get(&uuid).is_some_and(|m| m.window == window)) == Some(true)
+}
+
 fn open_menu(host: &mut dyn ServerHost, menu: PendingMenu) {
     let PendingMenu {
         uuid,
@@ -701,7 +705,7 @@ fn open_menu(host: &mut dyn ServerHost, menu: PendingMenu) {
     } = menu;
     // The viewer may have closed or replaced the menu while the query was running.
     if let Some(window) = from
-        && glue::with(|s| s.menus.get(&uuid).is_some_and(|m| m.window == window)) != Some(true)
+        && !current_window(uuid, window)
     {
         return;
     }
@@ -872,6 +876,12 @@ pub fn deliver(host: &mut dyn ServerHost) {
         glue::with(|s| s.worker().map(|w| w.answers()).unwrap_or_default()).unwrap_or_default();
     for answer in answers {
         match answer {
+            // Discard stale turns before queuing a page or reporting empty results and errors.
+            Answer::Page {
+                to: Asker::Player(uuid),
+                shown: Shown::Menu(Some(window)),
+                ..
+            } if !current_window(uuid, window) => continue,
             Answer::Page {
                 to: Asker::Player(uuid),
                 shown: Shown::Menu(from),
