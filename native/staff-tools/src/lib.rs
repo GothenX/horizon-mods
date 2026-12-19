@@ -1098,10 +1098,13 @@ impl Hooks for Mod {
 
     fn creative_slot(
         &self,
-        _host: &mut dyn ServerHost,
+        host: &mut dyn ServerHost,
         event: &mut mod_api::CreativeSlotEvent<'_>,
     ) -> Flow {
-        cancel(held(event.player))
+        let (locked, staff) =
+            state::with(|s| (s.frozen(event.player), s.in_mode.contains(&event.player)))
+                .unwrap_or_default();
+        cancel(locked || staff && !modes::clears_map(host, event))
     }
 
     fn player_swap_hands(
