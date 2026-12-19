@@ -1104,7 +1104,7 @@ impl Hooks for Mod {
         let (locked, staff) =
             state::with(|s| (s.frozen(event.player), s.in_mode.contains(&event.player)))
                 .unwrap_or_default();
-        cancel(locked || staff && !modes::clears_map(host, event))
+        cancel(locked || staff && !modes::clears_non_kit_item(host, event))
     }
 
     fn player_swap_hands(
