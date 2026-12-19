@@ -150,12 +150,15 @@ impl CommandArgumentType for NameArgument {
         let Some(sender) = sender else {
             return Vec::new();
         };
-        let node = match self {
-            Self::RoleRef | Self::TrackRef => EDIT,
-            _ => VIEW,
-        };
         store::with(|state| {
-            if !can_suggest(state, sender, node) {
+            let allowed = match self {
+                Self::Tree => can_suggest(state, sender, VIEW),
+                Self::RoleRef | Self::TrackRef => can_suggest(state, sender, EDIT),
+                Self::Role | Self::Track => {
+                    can_suggest(state, sender, VIEW) || can_suggest(state, sender, EDIT)
+                }
+            };
+            if !allowed {
                 return Vec::new();
             }
             let prefix = prefix.to_ascii_lowercase();
@@ -1701,6 +1704,8 @@ mod tests {
             state.user(sender.uuid()).permissions = vec![Grant::new(EDIT, true, None)]
         });
         assert!(complete(Tree, "").is_empty());
+        assert_eq!(complete(Role, "he"), ["helper"]);
+        assert_eq!(complete(Track, "st"), ["staff"]);
         assert_eq!(complete(RoleRef, "he"), ["helper"]);
         assert_eq!(complete(TrackRef, "st"), ["staff"]);
         assert_eq!(Role.parse("newrole").unwrap(), "newrole");
