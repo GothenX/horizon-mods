@@ -1,6 +1,6 @@
 id = "gmp"
 kind = "native-mod"
-name = "Gothen Music Player"
+name = "GothenMusicPlayer"
 summary = "游戏内音乐播放器：本地曲库与歌单、10 段均衡与音效预设、3D 歌词、32 槽封面墙、灵动岛与五套主题。In-game music player: equalizer, 3D lyrics, cover wall."
 description = """An in-game music player for [Horizon](https://github.com/horizon-rust/horizon), written in Rust as a native mod. It is a rewrite of the author's own Java mod, Gothen Music Player; no code or assets from other players are taken.
 
